@@ -6,10 +6,12 @@ import {
   TrendingDown,
   CalendarDays,
   Search,
-  Sparkles,
   Plus,
+  Download,
 } from "lucide-react";
+import { TRPCClientError } from "@trpc/client";
 import { api } from "@/lib/trpc";
+import { toast } from "sonner";
 import { type PeriodFilter } from "./period-filter-dialog";
 import { TransactionsFilterDialog } from "./transactions-filter-dialog";
 import { TransactionsList } from "./transactions-list";
@@ -18,6 +20,7 @@ import { AddTransactionDialog } from "./add-transaction-dialog";
 import { ActiveFilters } from "./active-filters";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { buildTransactionListFilters } from "../utils/build-transaction-list-filters";
 
 const formatCurrency = (amount: number, currency: string = "USD") => {
   try {
@@ -54,8 +57,47 @@ export function TransactionsPageClient({
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [resultCount, setResultCount] = useState<number | undefined>(undefined);
 
+  const utils = api.useUtils();
   const { data: accounts } = api.accounts.list.useQuery();
   const { data: folders } = api.categories.list.useQuery();
+  const [isExporting, setIsExporting] = useState(false);
+
+  const exportFilters = useMemo(
+    () => buildTransactionListFilters(filter, selectedAccountId, selectedCategoryId, searchQuery),
+    [filter, selectedAccountId, selectedCategoryId, searchQuery]
+  );
+
+  async function handleExportExpensesCsv() {
+    setIsExporting(true);
+    try {
+      const result = await utils.transactions.exportExpensesCsv.fetch(exportFilters);
+      const dataLines = result.csv.split(/\r\n/).filter((line) => line.length > 0);
+      if (dataLines.length <= 1) {
+        toast.message("No expenses match these filters.");
+        return;
+      }
+      const blob = new Blob([`\uFEFF${result.csv}`], {
+        type: "text/csv;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = result.filename;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      toast.success("Expenses exported");
+    } catch (err: unknown) {
+      const message =
+        err instanceof TRPCClientError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Export failed";
+      toast.error(message);
+    } finally {
+      setIsExporting(false);
+    }
+  }
 
   // Build query parameters based on filter
   const queryParams = useMemo(() => {
@@ -166,6 +208,8 @@ export function TransactionsPageClient({
           setIsSearchOpen((prev) => !prev);
         }}
         searchQuery={searchQuery}
+        onExportCsv={handleExportExpensesCsv}
+        isExporting={isExporting}
         onAddClick={() => setIsAddDialogOpen(true)}
       />
 
@@ -264,10 +308,20 @@ interface TransactionsHeaderProps {
   periodTrigger: ReactNode | null;
   onSearchClick: () => void;
   searchQuery: string;
+  onExportCsv: () => void | Promise<void>;
+  isExporting: boolean;
   onAddClick: () => void;
 }
 
-function TransactionsHeader({ periodLabel, periodTrigger, onSearchClick, searchQuery, onAddClick }: TransactionsHeaderProps) {
+function TransactionsHeader({
+  periodLabel,
+  periodTrigger,
+  onSearchClick,
+  searchQuery,
+  onExportCsv,
+  isExporting,
+  onAddClick,
+}: TransactionsHeaderProps) {
   return (
     <header className="space-y-4">
       {periodTrigger ?? (
@@ -289,6 +343,16 @@ function TransactionsHeader({ periodLabel, periodTrigger, onSearchClick, searchQ
             label="Search transactions"
             onClick={onSearchClick}
             badgeCount={searchQuery ? 1 : 0}
+            className="h-10 w-10 sm:h-12 sm:w-12"
+          />
+          <HeaderIconButton
+            icon={<Download className="h-5 w-5" />}
+            label="Export expenses as CSV"
+            onClick={() => {
+              void onExportCsv();
+            }}
+            disabled={isExporting}
+            aria-busy={isExporting}
             className="h-10 w-10 sm:h-12 sm:w-12"
           />
           <Button

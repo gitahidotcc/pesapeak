@@ -1,9 +1,10 @@
-import { and, desc, eq, like, or, sql } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { authedProcedure } from "../../index";
 import { listInputSchema, transactionOutputSchema } from "./schemas";
+import { buildTransactionSearchCondition } from "./transaction-search-condition";
 import { buildTransactionConditions } from "./utils";
-import { transactions, categories, financialAccounts } from "@pesapeak/db/schema";
+import { transactions, categories } from "@pesapeak/db/schema";
 
 export const list = authedProcedure
   .input(listInputSchema)
@@ -20,40 +21,8 @@ export const list = authedProcedure
     // If search is present, use query builder API with EXISTS subqueries
     // Otherwise, use the relational query API for simplicity
     if (search && search.trim()) {
-      const searchTerm = `%${search.trim()}%`;
       const baseConditions = buildTransactionConditions(ctx, filters);
-
-      // Build search condition using EXISTS subqueries for related tables
-      // This is more efficient than multiple LEFT JOINs and works reliably
-      const searchCondition = or(
-        // Search in transaction notes
-        like(transactions.notes, searchTerm),
-        // Search in category name
-        sql`EXISTS (
-          SELECT 1 FROM ${categories} 
-          WHERE ${categories.id} = ${transactions.categoryId} 
-          AND ${categories.name} LIKE ${searchTerm}
-        )`,
-        // Search in account name (for income/expense transactions)
-        sql`EXISTS (
-          SELECT 1 FROM ${financialAccounts} 
-          WHERE ${financialAccounts.id} = ${transactions.accountId} 
-          AND ${financialAccounts.name} LIKE ${searchTerm}
-        )`,
-        // Search in from account name (for transfers)
-        sql`EXISTS (
-          SELECT 1 FROM ${financialAccounts} 
-          WHERE ${financialAccounts.id} = ${transactions.fromAccountId} 
-          AND ${financialAccounts.name} LIKE ${searchTerm}
-        )`,
-        // Search in to account name (for transfers)
-        sql`EXISTS (
-          SELECT 1 FROM ${financialAccounts} 
-          WHERE ${financialAccounts.id} = ${transactions.toAccountId} 
-          AND ${financialAccounts.name} LIKE ${searchTerm}
-        )`
-      )!;
-
+      const searchCondition = buildTransactionSearchCondition(search.trim());
       const allConditions = [...baseConditions, searchCondition];
 
       // Use query builder API - need to join with category to get icon/color

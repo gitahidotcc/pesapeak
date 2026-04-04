@@ -42,7 +42,7 @@ const sections = [
                     },
                     {
                         label: "Categories",
-                        description: "Organize your budgets by category.",
+                        description: "Organize your transactions by category.",
                         href: "/dashboard/settings/categories",
                         icon: Tag,
                     },
