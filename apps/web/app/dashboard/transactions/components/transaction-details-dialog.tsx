@@ -1,32 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Edit, Trash2, X, type LucideIcon } from "lucide-react";
-import {
-  Banknote,
-  Wallet,
-  CreditCard,
-  PiggyBank,
-  Coins,
-  Landmark,
-  Building,
-  Building2,
-  Home,
-  Briefcase,
-  ShoppingCart,
-  TrendingUp,
-  DollarSign,
-  Euro,
-  Bitcoin,
-  Smartphone,
-  Car,
-  Plane,
-  Gift,
-  Heart,
-  ArrowRightLeft,
-  Plus,
-  Minus,
-} from "lucide-react";
+import { Edit, MapPin, Trash2, X } from "lucide-react";
+import { ArrowRightLeft, Plus, Minus } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -40,29 +16,7 @@ import { cn } from "@/lib/utils";
 import { api } from "@/lib/trpc";
 import { toast } from "sonner";
 import type { Transaction } from "@pesapeak/shared/types/transactions";
-
-const ICON_MAP: Record<string, LucideIcon> = {
-  banknote: Banknote,
-  wallet: Wallet,
-  "credit-card": CreditCard,
-  "piggy-bank": PiggyBank,
-  coins: Coins,
-  landmark: Landmark,
-  building: Building,
-  "building-2": Building2,
-  home: Home,
-  briefcase: Briefcase,
-  "shopping-cart": ShoppingCart,
-  "trending-up": TrendingUp,
-  "dollar-sign": DollarSign,
-  euro: Euro,
-  bitcoin: Bitcoin,
-  smartphone: Smartphone,
-  car: Car,
-  plane: Plane,
-  gift: Gift,
-  heart: Heart,
-};
+import { ICON_MAP } from "@/lib/icons";
 
 interface TransactionDetailsDialogProps {
   transaction: Transaction | null;
@@ -347,6 +301,28 @@ export function TransactionDetailsDialog({
                 </div>
               )}
             </div>
+
+            {/* Location Card */}
+            {(transaction.locationName || transaction.latitude != null || transaction.longitude != null) && (
+              <div className="rounded-xl border border-border/60 bg-card/50 p-4 sm:p-5 space-y-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Location
+                </h3>
+                <div className="flex items-start gap-2">
+                  <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
+                  <div className="space-y-0.5">
+                    <div className="text-base sm:text-lg font-semibold">
+                      {transaction.locationName || "Unknown place"}
+                    </div>
+                    {(transaction.latitude != null && transaction.longitude != null) && (
+                      <div className="text-xs text-muted-foreground font-mono">
+                        {transaction.latitude.toFixed(5)}, {transaction.longitude.toFixed(5)}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Tags Card */}
             {transaction.tags && transaction.tags.length > 0 && (

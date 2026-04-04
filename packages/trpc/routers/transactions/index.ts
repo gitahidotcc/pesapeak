@@ -6,6 +6,7 @@ import { create } from "./create";
 import { update } from "./update";
 import { deleteProcedure } from "./delete";
 import { exportExpensesCsv } from "./export-expenses-csv";
+import { locationSuggestions } from "./location-suggestions";
 
 export const transactionsRouter = router({
   list,
@@ -15,4 +16,5 @@ export const transactionsRouter = router({
   update,
   delete: deleteProcedure,
   exportExpensesCsv,
+  locationSuggestions,
 });

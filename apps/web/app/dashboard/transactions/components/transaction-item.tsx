@@ -1,53 +1,6 @@
-import {
-    Banknote,
-    Wallet,
-    CreditCard,
-    PiggyBank,
-    Coins,
-    Landmark,
-    Building,
-    Building2,
-    Home,
-    Briefcase,
-    ShoppingCart,
-    TrendingUp,
-    DollarSign,
-    Euro,
-    Bitcoin,
-    Smartphone,
-    Car,
-    Plane,
-    Gift,
-    Heart,
-    Plus,
-    Minus,
-    ArrowRightLeft,
-    type LucideIcon,
-} from "lucide-react";
+import { MapPin, Plus, Minus, ArrowRightLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const ICON_MAP: Record<string, LucideIcon> = {
-    banknote: Banknote,
-    wallet: Wallet,
-    "credit-card": CreditCard,
-    "piggy-bank": PiggyBank,
-    coins: Coins,
-    landmark: Landmark,
-    building: Building,
-    "building-2": Building2,
-    home: Home,
-    briefcase: Briefcase,
-    "shopping-cart": ShoppingCart,
-    "trending-up": TrendingUp,
-    "dollar-sign": DollarSign,
-    euro: Euro,
-    bitcoin: Bitcoin,
-    smartphone: Smartphone,
-    car: Car,
-    plane: Plane,
-    gift: Gift,
-    heart: Heart,
-};
+import { ICON_MAP } from "@/lib/icons";
 
 export interface TransactionItemProps {
     transaction: any; // Using any for now to avoid circular dependency issues, ideally should be a shared type
@@ -172,6 +125,15 @@ export function TransactionItem({
                                 </>
                             )}
                             <span>{getAccountName(transaction.accountId || transaction.fromAccountId)}</span>
+                            {transaction.locationName && (
+                                <>
+                                    <span className="text-muted-foreground/40">•</span>
+                                    <span className="inline-flex items-center gap-1 truncate">
+                                        <MapPin className="h-3 w-3 shrink-0" />
+                                        {transaction.locationName}
+                                    </span>
+                                </>
+                            )}
                         </div>
                         {transaction.time && (
                             <span className="font-medium tabular-nums opacity-70 group-hover:opacity-100">
