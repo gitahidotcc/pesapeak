@@ -119,7 +119,7 @@ export function BalanceChart({ data, currency = "USD" }: BalanceChartProps) {
                             <Area
                                 type="monotone"
                                 dataKey="balanceValue"
-                                stroke="#3b82f6"
+                                stroke="hsl(var(--primary))"
                                 strokeWidth={2}
                                 fillOpacity={1}
                                 fill="url(#colorBalance)"

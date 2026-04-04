@@ -38,28 +38,28 @@ export function EmptyState({
             : "Get started by adding your first transaction to track your finances."}
       </p>
       
-      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
         {hasFilters && onClearFilters && (
           <Button
             variant="outline"
             onClick={onClearFilters}
-            className="gap-2 h-10 sm:h-auto touch-manipulation"
-            size="sm"
+            className="touch-manipulation rounded-full"
+            size="lg"
           >
-            <X className="h-4 w-4" />
-            <span className="hidden sm:inline">Clear Filters</span>
-            <span className="sm:hidden">Clear</span>
+            <X className="size-4 shrink-0" aria-hidden />
+            <span className="hidden leading-none sm:inline">Clear Filters</span>
+            <span className="leading-none sm:hidden">Clear</span>
           </Button>
         )}
         {onAddTransaction && (
           <Button
             onClick={onAddTransaction}
-            className="gap-2 h-10 sm:h-auto touch-manipulation"
-            size="sm"
+            className="touch-manipulation rounded-full"
+            size="lg"
           >
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Add Transaction</span>
-            <span className="sm:hidden">Add</span>
+            <Plus className="size-4 shrink-0" aria-hidden />
+            <span className="hidden leading-none sm:inline">Add Transaction</span>
+            <span className="leading-none sm:hidden">Add</span>
           </Button>
         )}
       </div>
