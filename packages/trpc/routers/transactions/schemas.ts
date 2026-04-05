@@ -117,4 +117,14 @@ export const listInputSchema = transactionFiltersSchema.extend({
   search: z.string().optional(),
 });
 
+/** Filters for expense CSV export (no `type`; server forces `expense`). */
+export const exportExpensesCsvInputSchema = z.object({
+  accountId: z.string().optional(),
+  categoryId: z.string().optional(),
+  startDate: filterDateSchema.optional(),
+  endDate: filterDateSchema.optional(),
+  tags: z.array(z.string()).optional(),
+  search: z.string().optional(),
+});
+
 export type TransactionFilters = z.infer<typeof transactionFiltersSchema>;

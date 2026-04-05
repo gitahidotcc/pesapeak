@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "lint": "oxlint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test routers/transactions/csv.test.ts"
   },
   "dependencies": {
     "@pesapeak/db": "workspace:*",
@@ -19,7 +20,8 @@
   "devDependencies": {
     "@pesapeak/prettier-config": "workspace:*",
     "@pesapeak/tsconfig": "workspace:*",
-    "@types/nodemailer": "^7.0.11"
+    "@types/nodemailer": "^7.0.11",
+    "tsx": "^4.20.6"
   },
   "prettier": "@pesapeak/prettier-config"
 }

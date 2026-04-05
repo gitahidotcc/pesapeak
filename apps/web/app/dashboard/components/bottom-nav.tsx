@@ -1,14 +1,13 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CreditCard, PieChart, Settings } from "lucide-react";
+import { LayoutDashboard, CreditCard, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navigation = [
     { id: "overview", name: "Overview", href: "/dashboard", icon: LayoutDashboard },
     { id: "transactions", name: "Transactions", href: "/dashboard/transactions", icon: CreditCard },
-    { id: "budgets", name: "Budgets", href: "/dashboard/budgets", icon: PieChart },
     { id: "settings", name: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 

@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 import {
     LayoutDashboard,
     CreditCard,
-    PieChart,
     Settings,
     ChevronLeft,
     ChevronRight,
@@ -24,7 +23,6 @@ import type { Session } from "@/lib/auth";
 const navigation = [
     { id: "overview", name: "Overview", href: "/dashboard", icon: LayoutDashboard },
     { id: "transactions", name: "Transactions", href: "/dashboard/transactions", icon: CreditCard },
-    { id: "budgets", name: "Budgets", href: "/dashboard/budgets", icon: PieChart },
     { id: "settings", name: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
